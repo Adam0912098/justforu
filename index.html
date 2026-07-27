@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Will you marry me?</title>
+    <style>
+        /* Import Google Fonts for elegant typography */
+        @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Poppins:wght@400;600&display=swap');
+
+        /* Color Palette & Variables */
+        :root {
+            --primary-pink: #ff6b81;
+            --secondary-pink: #ff4d67;
+            --light-pink: #ffe6ea;
+            --rose-gold: #b76e79;
+            --white: #ffffff;
+            --text-dark: #4a4a4a;
+        }
+
+        /* Basic Reset */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Body Styling */
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #ffd1d9 0%, #fff0f3 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden; /* Prevent scrolling, keeping everything contained */
+            position: relative;
+        }
+
+        /* Floating Hearts Animations */
+        .heart-wrapper {
+            position: absolute;
+            animation: float linear infinite;
+            z-index: 0; /* Keep behind main content */
+            opacity: 0.7;
+            pointer-events: none; /* Make unclickable */
+            top: 110vh; /* Start below the screen */
+        }
+
+        .heart {
+            width: 30px;
+            height: 30px;
+            background: var(--primary-pink);
+            position: relative;
+            transform: rotate(-45deg);
+        }
+        
+        /* The two rounded top parts of the heart */
+        .heart::before,
+        .heart::after {
+            content: '';
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            background: inherit; /* Inherit the background color of the main square */
+            border-radius: 50%;
+        }
+        
+        .heart::before {
+            top: -15px;
+            left: 0;
+        }
+        
+        .heart::after {
+            top: 0;
+            left: 15px;
+        }
+
+        /* Keyframes for the floating effect */
+        @keyframes float {
+            0% {
+                transform: translateY(0) scale(0.5) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.8;
+            }
+            90% {
+                opacity: 0.8;
+            }
+            100% {
+                transform: translateY(-130vh) scale(1.2) rotate(30deg);
+                opacity: 0;
+            }
+        }
+
+        /* Main Content Container (Glassmorphism effect) */
+        .container {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.65);
+            backdrop-filter: blur(12px); /* Glass effect */
+            -webkit-backdrop-filter: blur(12px);
+            padding: 3rem 2rem;
+            border-radius: 24px;
+            box-shadow: 0 15px 35px rgba(255, 107, 129, 0.2);
+            z-index: 10; /* Keep above hearts */
+            max-width: 90%;
+            width: 500px;
+            border: 1px solid rgba(255,255,255,0.8);
+        }
+
+        /* Typography */
+        h1 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 3.5rem;
+            color: var(--primary-pink);
+            margin-bottom: 1.5rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.05);
+            line-height: 1.2;
+        }
+
+        /* GIF Container */
+        .gif-container {
+            margin-bottom: 2rem;
+        }
+
+        .gif-container img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 16px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            max-height: 250px;
+            object-fit: cover;
+        }
+
+        /* Buttons Layout */
+        .buttons {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            position: relative;
+            min-height: 70px; /* Pre-allocate space for buttons to avoid layout shifts */
+        }
+
+        /* General Button Styles */
+        button {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.2rem;
+            font-weight: 600;
+            padding: 12px 35px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.3s ease, background-color 0.3s ease, box-shadow 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            outline: none;
+        }
+
+        /* 'Yes' Button Specifics */
+        #btn-yes {
+            background-color: var(--primary-pink);
+            color: var(--white);
+            transform-origin: center;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); /* Bouncy scale transition */
+        }
+
+        #btn-yes:hover {
+            background-color: var(--secondary-pink);
+            box-shadow: 0 6px 20px rgba(255, 77, 103, 0.4);
+        }
+
+        /* 'No' Button Specifics */
+        #btn-no {
+            background-color: var(--white);
+            color: var(--primary-pink);
+            border: 2px solid var(--primary-pink);
+            position: relative;
+            z-index: 20; /* Ensure it stays clickable (briefly) on top */
+        }
+
+        /* Success Screen (Initially hidden) */
+        #success-screen {
+            display: none;
+        }
+
+        /* Confetti Canvas */
+        #confetti {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none; /* Allow clicks to pass through */
+            z-index: 100;
+            display: none;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 480px) {
+            h1 { font-size: 2.8rem; }
+            button { font-size: 1rem; padding: 10px 25px; }
+            .container { padding: 2rem 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Container for dynamic floating hearts background -->
+    <div id="hearts-container"></div>
+
+    <!-- Main Proposal Interface -->
+    <div class="container" id="main-screen">
+        <h1>Hiba, will you marry me?</h1>
+        <div class="gif-container">
+            <!-- Cute plea GIF -->
+            <img src="https://media.tenor.com/E84E43wJ6w4AAAAi/peach-cat-cute.gif" alt="Cute begging bear GIF">
+        </div>
+        <div class="buttons">
+            <button id="btn-yes">Yes</button>
+            <button id="btn-no">No</button>
+        </div>
+    </div>
+
+    <!-- Success Interface -->
+    <div class="container" id="success-screen">
+        <h1>I knew you'd say yes! 💖</h1>
+        <div class="gif-container">
+            <!-- Happy celebration GIF -->
+            <img src="https://media.tenor.com/zWz22m8_l2QAAAAi/peach-cat-hug.gif" alt="Happy couple hugging GIF">
+        </div>
+    </div>
+
+    <!-- Canvas for Confetti -->
+    <canvas id="confetti"></canvas>
+
+    <script>
+        // --- 1. Background Hearts Animation ---
+        const heartsContainer = document.getElementById('hearts-container');
+        const numHearts = 25; // Number of floating hearts
+        const heartColors = ['#ff6b81', '#ff4d67', '#ff9eaa', '#ffc2cc', '#b76e79'];
+
+        for (let i = 0; i < numHearts; i++) {
+            // Create wrapper for independent positioning and scaling
+            const wrapper = document.createElement('div');
+            wrapper.classList.add('heart-wrapper');
+            
+            // Randomize horizontal starting position (0 to 100% of viewport width)
+            wrapper.style.left = `${Math.random() * 100}vw`;
+            
+            // Randomize animation duration (between 6s and 12s)
+            wrapper.style.animationDuration = `${Math.random() * 6 + 6}s`;
+            
+            // Randomize animation delay (so they don't all start at once)
+            wrapper.style.animationDelay = `${Math.random() * 5}s`;
+            
+            // Create the actual heart shape inside the wrapper
+            const heart = document.createElement('div');
+            heart.classList.add('heart');
+            
+            // Pick a random pink/red color
+            heart.style.background = heartColors[Math.floor(Math.random() * heartColors.length)];
+            
+            // Randomize the scale of the heart
+            const scale = Math.random() * 0.6 + 0.4;
+            heart.style.transform = `scale(${scale}) rotate(-45deg)`;
+            
+            wrapper.appendChild(heart);
+            heartsContainer.appendChild(wrapper);
+        }
+
+        // --- 2. Interactive Logic ---
+        const btnNo = document.getElementById('btn-no');
+        const btnYes = document.getElementById('btn-yes');
+        const mainScreen = document.getElementById('main-screen');
+        const successScreen = document.getElementById('success-screen');
+        const canvas = document.getElementById('confetti');
+
+        let yesScale = 1; // Tracks how large the 'Yes' button gets
+
+        // Function to move the "No" button randomly across the screen
+        const moveNoButton = () => {
+            // Move the button to the body so it escapes the container's backdrop-filter containing block
+            if (btnNo.parentNode !== document.body) {
+                // Lock in its size before removing from the flex container
+                const rect = btnNo.getBoundingClientRect();
+                btnNo.style.width = `${rect.width}px`;
+                btnNo.style.height = `${rect.height}px`;
+                document.body.appendChild(btnNo);
+            }
+
+            // Viewport dimensions minus some padding to prevent overflow scrollbars
+            const safeWidth = window.innerWidth - btnNo.offsetWidth - 20;
+            const safeHeight = window.innerHeight - btnNo.offsetHeight - 20;
+
+            // Generate random coordinates
+            const randomX = Math.max(10, Math.random() * safeWidth);
+            const randomY = Math.max(10, Math.random() * safeHeight);
+
+            // Apply absolute positioning to move freely in the body
+            btnNo.style.position = 'fixed';
+            btnNo.style.left = `${randomX}px`;
+            btnNo.style.top = `${randomY}px`;
+            
+            // Add a small transition for a smooth teleportation effect
+            btnNo.style.transition = 'left 0.2s ease, top 0.2s ease'; 
+
+            // Grow the "Yes" button every time "No" is evaded
+            yesScale += 0.15;
+            // Cap the scale so it doesn't break the entire layout, but gets impressively big
+            const cappedScale = Math.min(yesScale, 3); 
+            
+            btnYes.style.transform = `scale(${cappedScale})`;
+            // Increase margin to accommodate the growing button so it doesn't overlap text
+            if(cappedScale > 1.2) {
+                 btnYes.style.margin = `${(cappedScale - 1) * 10}px`;
+            }
+        };
+
+        // Trigger evasive action on hover (desktop), tap (mobile), or click
+        btnNo.addEventListener('mouseover', moveNoButton);
+        btnNo.addEventListener('touchstart', (e) => {
+            e.preventDefault(); // Stop normal click behavior
+            moveNoButton();
+        });
+        btnNo.addEventListener('click', (e) => {
+            e.preventDefault(); // Just in case it gets clicked
+            moveNoButton();
+        });
+
+        // Click Yes: transition to success screen and trigger confetti
+        btnYes.addEventListener('click', () => {
+            mainScreen.style.display = 'none';
+            btnNo.style.display = 'none'; // Hide the 'No' button as well since it was moved to the body
+            successScreen.style.display = 'block';
+            canvas.style.display = 'block';
+            startConfetti();
+        });
+
+        // --- 3. Confetti System ---
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        // Ensure canvas fills the entire window
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        // Initialize confetti pieces
+        function createParticles() {
+            const colors = ['#ff6b81', '#ffffff', '#ffeaa7', '#b76e79', '#ff4d67'];
+            for (let i = 0; i < 150; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height - canvas.height, // Start slightly above screen
+                    size: Math.random() * 10 + 5,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    speedY: Math.random() * 3 + 2, // Fall speed
+                    speedX: Math.random() * 2 - 1, // Drift horizontally
+                    rotation: Math.random() * 360,
+                    rotationSpeed: Math.random() * 10 - 5
+                });
+            }
+        }
+
+        // Render loop for confetti
+        function drawConfetti() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            particles.forEach(p => {
+                ctx.save();
+                ctx.translate(p.x, p.y);
+                ctx.rotate(p.rotation * Math.PI / 180);
+                
+                ctx.fillStyle = p.color;
+                // Draw small confetti squares
+                ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+                ctx.restore();
+
+                // Update positions
+                p.y += p.speedY;
+                p.x += p.speedX;
+                p.rotation += p.rotationSpeed;
+
+                // Recycle particles that fall off the bottom to the top
+                if (p.y > canvas.height) {
+                    p.y = -10;
+                    p.x = Math.random() * canvas.width;
+                }
+            });
+            
+            // Loop animation
+            requestAnimationFrame(drawConfetti);
+        }
+
+        // Kick off confetti
+        function startConfetti() {
+            createParticles();
+            drawConfetti();
+        }
+    </script>
+</body>
+</html>
